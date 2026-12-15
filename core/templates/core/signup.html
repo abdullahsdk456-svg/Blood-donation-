@@ -1,0 +1,116 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | BloodLife</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body class="bl-inner-page">
+
+    <header class="bl-header">
+        <div class="bl-shell bl-header-inner">
+            <a href="{% url 'home' %}" class="bl-brand">
+                <span class="bl-brand-mark">B</span>
+                <span>Blood<span class="bl-brand-accent">Life</span></span>
+            </a>
+
+            <nav class="bl-nav" aria-label="Main navigation">
+                <a href="{% url 'home' %}" class="bl-nav-link">Home</a>
+                <a href="{% url 'find_donors' %}" class="bl-nav-link">Find Donors</a>
+                <a href="{% url 'donor_register' %}" class="bl-nav-link">Donate Blood</a>
+                <a href="{% url 'contact' %}" class="bl-nav-link">Contact</a>
+                <a href="{% url 'login' %}" class="bl-nav-link">Login</a>
+                <a href="{% url 'signup' %}" class="bl-nav-signup">Sign Up</a>
+                <a href="{% url 'blood_request' %}" class="bl-nav-cta">
+                    Request Blood <span>↗</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="bl-auth-main">
+
+        <section class="bl-auth-card bl-signup-card">
+
+            <div class="bl-auth-symbol">B</div>
+
+            <span class="bl-section-label">JOIN BLOODLIFE</span>
+            <h1>Create your account</h1>
+            <p class="bl-auth-description">
+                Create an account to become part of the BloodLife community.
+            </p>
+
+            <form method="POST" action="{% url 'signup' %}">
+                {% csrf_token %}
+
+                <div class="bl-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+
+                    {% for error in form.username.errors %}
+                        <small class="bl-field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="bl-field">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {{ form.password1 }}
+
+                    {% if form.password1.help_text %}
+                        <div class="bl-help-text">
+                            {{ form.password1.help_text|safe }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in form.password1.errors %}
+                        <small class="bl-field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="bl-field">
+                    <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    {{ form.password2 }}
+
+                    {% for error in form.password2.errors %}
+                        <small class="bl-field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="bl-error-message">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="bl-submit-button bl-auth-submit">
+                    Create Account <span>→</span>
+                </button>
+
+            </form>
+
+            <p class="bl-auth-switch">
+                Already have an account?
+                <a href="{% url 'login' %}">Login</a>
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="bl-footer">
+        <div class="bl-shell">
+            <div class="bl-footer-bottom">
+                <p>BloodLife | Blood Donation Management System</p>
+                <span class="bl-footer-credit">
+    Made by <strong>abarix.dev</strong>
+</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

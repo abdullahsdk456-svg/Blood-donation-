@@ -1,0 +1,233 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Donors | BloodLife</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body class="bl-inner-page">
+
+    <header class="bl-header">
+        <div class="bl-shell bl-header-inner">
+            <a href="{% url 'home' %}" class="bl-brand">
+                <span class="bl-brand-mark">B</span>
+                <span>Blood<span class="bl-brand-accent">Life</span></span>
+            </a>
+
+            <nav class="bl-nav" aria-label="Main navigation">
+                <a href="{% url 'home' %}" class="bl-nav-link">Home</a>
+                <a href="{% url 'find_donors' %}" class="bl-nav-link active">Find Donors</a>
+                <a href="{% url 'donor_register' %}" class="bl-nav-link">Donate Blood</a>
+                <a href="{% url 'contact' %}" class="bl-nav-link">Contact</a>
+
+                {% if user.is_authenticated %}
+                    <span class="bl-nav-user">Hi, {{ user.username }}</span>
+                    <form method="POST" action="{% url 'logout' %}" class="bl-nav-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="bl-nav-logout">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bl-nav-link">Login</a>
+                    <a href="{% url 'signup' %}" class="bl-nav-signup">Sign Up</a>
+                {% endif %}
+
+                <a href="{% url 'blood_request' %}" class="bl-nav-cta">
+                    Request Blood <span>↗</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="bl-inner-main">
+
+        <section class="bl-page-heading">
+            <span class="bl-section-label">DONOR DIRECTORY</span>
+            <h1>Find Blood Donors</h1>
+            <p>Search available donor records by blood group and city.</p>
+        </section>
+
+        <section class="bl-inner-panel">
+
+            <div class="bl-panel-heading">
+                <h2>Search for a donor</h2>
+                <p>Choose a blood group and enter a city to narrow your search.</p>
+            </div>
+
+            <form method="GET" action="{% url 'find_donors' %}" class="bl-search-form">
+
+                <div class="bl-field">
+                    <label for="blood_group">Blood Group</label>
+
+                    <select name="blood_group" id="blood_group">
+                        <option value="">All Blood Groups</option>
+
+                        <option value="A+" {% if request.GET.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                        <option value="A-" {% if request.GET.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                        <option value="B+" {% if request.GET.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                        <option value="B-" {% if request.GET.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                        <option value="AB+" {% if request.GET.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                        <option value="AB-" {% if request.GET.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                        <option value="O+" {% if request.GET.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                        <option value="O-" {% if request.GET.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                    </select>
+                </div>
+
+                <div class="bl-field">
+                    <label for="city">City</label>
+                    <input
+                        type="text"
+                        name="city"
+                        id="city"
+                        placeholder="Enter city name"
+                        value="{{ city|default:'' }}"
+                    >
+                </div>
+
+                <div class="bl-search-actions">
+                    <button type="submit" class="bl-submit-button">
+                        Search Donors <span>→</span>
+                    </button>
+
+                    <a href="{% url 'find_donors' %}" class="bl-reset-link">
+                        Clear Filters
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <section class="bl-donor-results">
+
+            <div class="bl-results-heading">
+                <div>
+                    <span class="bl-section-label">SEARCH RESULTS</span>
+                    <h2>Available Donors</h2>
+                </div>
+
+                <span class="bl-result-count">
+                    {{ donors.paginator.count }} found
+                </span>
+            </div>
+
+            {% if donors %}
+
+                <div class="bl-donor-grid">
+
+                    {% for donor in donors %}
+
+                        <article class="bl-donor-card">
+
+                            <div class="bl-donor-card-top">
+                                <div class="bl-donor-avatar">
+                                    {{ donor.name|first|upper }}
+                                </div>
+
+                                <span class="bl-blood-badge">
+                                    {{ donor.blood_group }}
+                                </span>
+                            </div>
+
+                            <h3>{{ donor.name }}</h3>
+
+                            <div class="bl-donor-detail">
+                                <span>City</span>
+                                <strong>{{ donor.city }}</strong>
+                            </div>
+
+                            <div class="bl-donor-detail">
+                                <span>Contact</span>
+                                <a href="tel:{{ donor.phone }}">{{ donor.phone }}</a>
+                            </div>
+
+                            <div class="bl-availability">
+                                <span class="bl-availability-dot"></span>
+                                Available
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+                {% if donors.has_other_pages %}
+                    <nav class="bl-pagination" aria-label="Donor results pagination" style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:24px;">
+                        {% if donors.has_previous %}
+                            <a class="bl-reset-link" href="?page={{ donors.previous_page_number }}{% if blood_group %}&blood_group={{ blood_group|urlencode }}{% endif %}{% if city %}&city={{ city|urlencode }}{% endif %}">← Previous</a>
+                        {% endif %}
+                        <span class="bl-result-count">Page {{ donors.number }} of {{ donors.paginator.num_pages }}</span>
+                        {% if donors.has_next %}
+                            <a class="bl-reset-link" href="?page={{ donors.next_page_number }}{% if blood_group %}&blood_group={{ blood_group|urlencode }}{% endif %}{% if city %}&city={{ city|urlencode }}{% endif %}">Next →</a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+
+            {% else %}
+
+                <div class="bl-empty-state">
+                    <div class="bl-empty-icon">⌕</div>
+                    <h3>No donors found</h3>
+                    <p>Try another blood group or city.</p>
+                    <a href="{% url 'find_donors' %}" class="bl-text-link">
+                        Clear search and try again
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <section class="bl-inner-cta">
+            <div>
+                <h2>Want to help someone?</h2>
+                <p>Register as a blood donor and join the BloodLife community.</p>
+            </div>
+            <a href="{% url 'donor_register' %}" class="bl-button bl-button-primary">
+                Become a Donor <span>→</span>
+            </a>
+        </section>
+
+    </main>
+
+    <footer class="bl-footer">
+        <div class="bl-shell">
+            <div class="bl-footer-main">
+                <div class="bl-footer-about">
+                    <a href="{% url 'home' %}" class="bl-brand bl-footer-brand">
+                        <span class="bl-brand-mark">B</span>
+                        <span>Blood<span class="bl-brand-accent">Life</span></span>
+                    </a>
+                    <p>Connecting potential blood donors with people in need.</p>
+                </div>
+
+                <div class="bl-footer-navigation">
+                    <h4>Explore</h4>
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'find_donors' %}">Find Donors</a>
+                    <a href="{% url 'donor_register' %}">Donate Blood</a>
+                </div>
+
+                <div class="bl-footer-navigation">
+                    <h4>Get Involved</h4>
+                    <a href="{% url 'blood_request' %}">Request Blood</a>
+                    <a href="{% url 'contact' %}">Contact</a>
+                </div>
+            </div>
+
+            <div class="bl-footer-bottom">
+                <p>BloodLife | Blood Donation Management System</p>
+                <span class="bl-footer-credit">
+    Made by <strong>abarix.dev</strong>
+</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

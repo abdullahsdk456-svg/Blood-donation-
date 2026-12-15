@@ -1,0 +1,102 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | BloodLife</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body class="bl-inner-page">
+
+    <header class="bl-header">
+        <div class="bl-shell bl-header-inner">
+            <a href="{% url 'home' %}" class="bl-brand">
+                <span class="bl-brand-mark">B</span>
+                <span>Blood<span class="bl-brand-accent">Life</span></span>
+            </a>
+
+            <nav class="bl-nav" aria-label="Main navigation">
+                <a href="{% url 'home' %}" class="bl-nav-link">Home</a>
+                <a href="{% url 'find_donors' %}" class="bl-nav-link">Find Donors</a>
+                <a href="{% url 'donor_register' %}" class="bl-nav-link">Donate Blood</a>
+                <a href="{% url 'contact' %}" class="bl-nav-link">Contact</a>
+                <a href="{% url 'login' %}" class="bl-nav-link active">Login</a>
+                <a href="{% url 'signup' %}" class="bl-nav-signup">Sign Up</a>
+                <a href="{% url 'blood_request' %}" class="bl-nav-cta">
+                    Request Blood <span>↗</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="bl-auth-main">
+
+        <section class="bl-auth-card">
+
+            <div class="bl-auth-symbol">B</div>
+
+            <span class="bl-section-label">WELCOME BACK</span>
+            <h1>Login to BloodLife</h1>
+            <p class="bl-auth-description">
+                Sign in to continue to your account.
+            </p>
+
+            {% if form.errors %}
+                <div class="bl-error-message">
+                    Your username or password is incorrect. Please try again.
+                </div>
+            {% endif %}
+
+            {% if next %}
+                <form method="POST" action="{% url 'login' %}?next={{ next|urlencode }}">
+            {% else %}
+                <form method="POST" action="{% url 'login' %}">
+            {% endif %}
+
+                {% csrf_token %}
+
+                <div class="bl-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="bl-field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                </div>
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" class="bl-submit-button bl-auth-submit">
+                    Login <span>→</span>
+                </button>
+
+            </form>
+
+            <p class="bl-auth-switch">
+                Don't have an account?
+                <a href="{% url 'signup' %}">Create an account</a>
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="bl-footer">
+        <div class="bl-shell">
+            <div class="bl-footer-bottom">
+                <p>BloodLife | Blood Donation Management System</p>
+                <span class="bl-footer-credit">
+    Made by <strong>abarix.dev</strong>
+</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
