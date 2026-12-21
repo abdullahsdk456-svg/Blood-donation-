@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Details | BloodLife</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body class="bl-inner-page">
+
+    <header class="bl-header">
+        <div class="bl-shell bl-header-inner">
+            <a href="{% url 'home' %}" class="bl-brand">
+                <span class="bl-brand-mark">B</span>
+                <span>Blood<span class="bl-brand-accent">Life</span></span>
+            </a>
+
+            <nav class="bl-nav" aria-label="Main navigation">
+                <a href="{% url 'home' %}" class="bl-nav-link">Home</a>
+                <a href="{% url 'find_donors' %}" class="bl-nav-link">Find Donors</a>
+                <a href="{% url 'donor_register' %}" class="bl-nav-link">Donate Blood</a>
+                <a href="{% url 'contact' %}" class="bl-nav-link">Contact</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'my_profile' %}" class="bl-nav-link">My Profile</a>
+                    <a href="{% url 'my_requests' %}" class="bl-nav-link active">My Requests</a>
+                    <span class="bl-nav-user">Hi, {{ user.username }}</span>
+                    <form method="POST" action="{% url 'logout' %}" class="bl-nav-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="bl-nav-logout">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bl-nav-link">Login</a>
+                    <a href="{% url 'signup' %}" class="bl-nav-signup">Sign Up</a>
+                {% endif %}
+
+                <a href="{% url 'blood_request' %}" class="bl-nav-cta">
+                    Request Blood <span>↗</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="bl-inner-main">
+
+        <section class="bl-page-heading">
+            <span class="bl-section-label">BLOOD REQUEST DETAILS</span>
+            <h1>Request for {{ blood_req.patient_name }}</h1>
+            <p>Request summary and eligible {{ blood_req.blood_group }} donors currently available.</p>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="bl-success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="bl-inner-panel">
+            <div class="bl-panel-heading">
+                <h2>Request Summary</h2>
+                <p>Current status and urgency level.</p>
+            </div>
+
+            <div class="bl-request-summary-grid">
+                <div class="bl-donor-detail">
+                    <span>Patient Name</span>
+                    <strong>{{ blood_req.patient_name }}</strong>
+                </div>
+                <div class="bl-donor-detail">
+                    <span>Blood Group</span>
+                    <span class="bl-blood-badge">{{ blood_req.blood_group }}</span>
+                </div>
+                <div class="bl-donor-detail">
+                    <span>Units Required</span>
+                    <strong>{{ blood_req.units_required }}</strong>
+                </div>
+                <div class="bl-donor-detail">
+                    <span>Hospital</span>
+                    <strong>{{ blood_req.hospital_name }}</strong>
+                </div>
+                <div class="bl-donor-detail">
+                    <span>City</span>
+                    <strong>{{ blood_req.city }}</strong>
+                </div>
+                <div class="bl-donor-detail">
+                    <span>Contact Number</span>
+                    <strong>{{ blood_req.contact_number }}</strong>
+                </div>
+                <div class="bl-donor-detail">
+                    <span>Urgency</span>
+                    <span class="bl-badge {% if blood_req.urgency == 'Urgent' %}bl-badge-urgent{% else %}bl-badge-normal{% endif %}">
+                        {{ blood_req.urgency }}
+                    </span>
+                </div>
+                <div class="bl-donor-detail">
+                    <span>Status</span>
+                    <span class="bl-badge {% if blood_req.status == 'Approved' %}bl-badge-approved{% elif blood_req.status == 'Rejected' %}bl-badge-rejected{% elif blood_req.status == 'Fulfilled' %}bl-badge-fulfilled{% else %}bl-badge-pending{% endif %}">
+                        {{ blood_req.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="bl-request-card-actions">
+                <span class="bl-reset-link">
+                    {% if blood_req.status == 'Approved' %}
+                        Your blood request has been approved.
+                    {% elif blood_req.status == 'Rejected' %}
+                        Your blood request was rejected by admin.
+                    {% elif blood_req.status == 'Fulfilled' %}
+                        Your blood request has been marked as fulfilled.
+                    {% else %}
+                        Your blood request is currently pending admin review.
+                    {% endif %}
+                </span>
+                <a href="{% url 'my_requests' %}" class="bl-text-link">
+                    ← Back to My Requests
+                </a>
+            </div>
+        </section>
+
+        <section class="bl-donor-results">
+            <div class="bl-results-heading">
+                <div>
+                    <span class="bl-section-label">MATCHING DONORS</span>
+                    <h2>Available {{ blood_req.blood_group }} Donors</h2>
+                </div>
+
+                <span class="bl-result-count">
+                    {{ matching_donors|length }} available
+                </span>
+            </div>
+
+            {% if matching_donors %}
+                <div class="bl-donor-grid">
+                    {% for donor in matching_donors %}
+                        <article class="bl-donor-card">
+                            <div class="bl-donor-card-top">
+                                <div class="bl-donor-avatar">
+                                    {{ donor.name|first|upper }}
+                                </div>
+                                <span class="bl-blood-badge">
+                                    {{ donor.blood_group }}
+                                </span>
+                            </div>
+
+                            <h3>{{ donor.name }}</h3>
+
+                            <div class="bl-donor-detail">
+                                <span>City</span>
+                                <strong>{{ donor.city }}</strong>
+                            </div>
+
+                            <div class="bl-donor-detail">
+                                <span>Contact</span>
+                                {% if user.is_authenticated %}
+                                    <a href="tel:{{ donor.phone }}">{{ donor.phone }}</a>
+                                {% else %}
+                                    <span class="bl-login-to-view">
+                                        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Login to view phone number</a>
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="bl-availability">
+                                <span class="bl-availability-dot"></span>
+                                Available
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bl-empty-state">
+                    <div class="bl-empty-icon">⌕</div>
+                    <h3>No eligible {{ blood_req.blood_group }} donors available right now</h3>
+                    <p>You can browse other blood groups or cities on the Find Donors page.</p>
+                    <a href="{% url 'find_donors' %}" class="bl-text-link">
+                        Explore all donors →
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <footer class="bl-footer">
+        <div class="bl-shell">
+            <div class="bl-footer-main">
+                <div class="bl-footer-about">
+                    <a href="{% url 'home' %}" class="bl-brand bl-footer-brand">
+                        <span class="bl-brand-mark">B</span>
+                        <span>Blood<span class="bl-brand-accent">Life</span></span>
+                    </a>
+                    <p>Connecting potential blood donors with people in need.</p>
+                </div>
+
+                <div class="bl-footer-navigation">
+                    <h4>Explore</h4>
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'find_donors' %}">Find Donors</a>
+                    <a href="{% url 'donor_register' %}">Donate Blood</a>
+                </div>
+
+                <div class="bl-footer-navigation">
+                    <h4>Get Involved</h4>
+                    <a href="{% url 'blood_request' %}">Request Blood</a>
+                    <a href="{% url 'contact' %}">Contact</a>
+                </div>
+            </div>
+
+            <div class="bl-footer-bottom">
+                <p>BloodLife | Blood Donation Management System</p>
+                <span class="bl-footer-credit">
+                    Made by <strong>abarix.dev</strong>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

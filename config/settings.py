@@ -172,3 +172,6 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 
 LOGOUT_REDIRECT_URL = 'login'
+
+# Number of days a donor must wait after donating before appearing as available again.
+DONATION_COOLDOWN_DAYS = 90

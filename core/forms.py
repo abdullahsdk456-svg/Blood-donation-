@@ -37,6 +37,18 @@ def clean_required_text(value, field_label):
     return cleaned
 
 
+def validate_unique_donor_phone(value, exclude_pk=None):
+    """Validate, normalize, and check uniqueness for a donor phone number."""
+    normalized = validate_and_normalize_phone(value)
+    existing_qs = Donor.objects.all()
+    if exclude_pk is not None:
+        existing_qs = existing_qs.exclude(pk=exclude_pk)
+    for existing_phone in existing_qs.values_list('phone', flat=True):
+        if normalize_phone_for_comparison(existing_phone) == normalized:
+            raise ValidationError('A donor with this phone number is already registered.')
+    return normalized
+
+
 class DonorForm(forms.ModelForm):
 
     class Meta:
@@ -58,14 +70,32 @@ class DonorForm(forms.ModelForm):
         return clean_required_text(self.cleaned_data.get('city'), 'City')
 
     def clean_phone(self):
-        normalized = validate_and_normalize_phone(self.cleaned_data.get('phone'))
-        existing_qs = Donor.objects.all()
-        if self.instance and self.instance.pk:
-            existing_qs = existing_qs.exclude(pk=self.instance.pk)
-        for existing_phone in existing_qs.values_list('phone', flat=True):
-            if normalize_phone_for_comparison(existing_phone) == normalized:
-                raise ValidationError('A donor with this phone number is already registered.')
-        return normalized
+        exclude_pk = self.instance.pk if self.instance and self.instance.pk else None
+        return validate_unique_donor_phone(self.cleaned_data.get('phone'), exclude_pk=exclude_pk)
+
+
+class DonorProfileForm(forms.ModelForm):
+
+    class Meta:
+        model = Donor
+        fields = [
+            'phone',
+            'city',
+            'is_available',
+        ]
+        labels = {
+            'is_available': 'Available for donation',
+        }
+        widgets = {
+            'phone': forms.TextInput(attrs={'placeholder': '03001234567 or +923001234567'}),
+        }
+
+    def clean_city(self):
+        return clean_required_text(self.cleaned_data.get('city'), 'City')
+
+    def clean_phone(self):
+        exclude_pk = self.instance.pk if self.instance and self.instance.pk else None
+        return validate_unique_donor_phone(self.cleaned_data.get('phone'), exclude_pk=exclude_pk)
 
 
 class BloodRequestForm(forms.ModelForm):
@@ -79,6 +109,7 @@ class BloodRequestForm(forms.ModelForm):
             'units_required',
             'hospital_name',
             'city',
+            'urgency',
         ]
         widgets = {
             'contact_number': forms.TextInput(attrs={'placeholder': '03001234567 or +923001234567'}),

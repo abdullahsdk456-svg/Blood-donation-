@@ -16,6 +16,18 @@ urlpatterns = [
     ),
 
     path(
+        'my-profile/',
+        views.my_profile,
+        name='my_profile'
+    ),
+
+    path(
+        'my-profile/donated/',
+        views.mark_donated,
+        name='mark_donated'
+    ),
+
+    path(
         'find-donors/',
         views.find_donors,
         name='find_donors'
@@ -25,6 +37,18 @@ urlpatterns = [
         'blood-request/',
         views.blood_request,
         name='blood_request'
+    ),
+
+    path(
+        'my-requests/',
+        views.my_requests,
+        name='my_requests'
+    ),
+
+    path(
+        'blood-request/<int:pk>/',
+        views.blood_request_detail,
+        name='blood_request_detail'
     ),
 
     path(

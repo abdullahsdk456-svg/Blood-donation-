@@ -1,0 +1,253 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | BloodLife</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body class="bl-inner-page">
+
+    <header class="bl-header">
+        <div class="bl-shell bl-header-inner">
+            <a href="{% url 'home' %}" class="bl-brand">
+                <span class="bl-brand-mark">B</span>
+                <span>Blood<span class="bl-brand-accent">Life</span></span>
+            </a>
+
+            <nav class="bl-nav" aria-label="Main navigation">
+                <a href="{% url 'home' %}" class="bl-nav-link">Home</a>
+                <a href="{% url 'find_donors' %}" class="bl-nav-link">Find Donors</a>
+                <a href="{% url 'donor_register' %}" class="bl-nav-link">Donate Blood</a>
+                <a href="{% url 'contact' %}" class="bl-nav-link">Contact</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'my_profile' %}" class="bl-nav-link active">My Profile</a>
+                    <a href="{% url 'my_requests' %}" class="bl-nav-link">My Requests</a>
+                    <span class="bl-nav-user">Hi, {{ user.username }}</span>
+                    <form method="POST" action="{% url 'logout' %}" class="bl-nav-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="bl-nav-logout">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bl-nav-link">Login</a>
+                    <a href="{% url 'signup' %}" class="bl-nav-signup">Sign Up</a>
+                {% endif %}
+
+                <a href="{% url 'blood_request' %}" class="bl-nav-cta">
+                    Request Blood <span>↗</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="bl-inner-main">
+
+        <section class="bl-page-heading">
+            <span class="bl-section-label">MY DONOR PAGE</span>
+            <h1>My Donor Profile</h1>
+            <p>Update your phone, city, availability, or record when you have donated blood.</p>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="bl-success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if donor %}
+
+            <section class="bl-form-layout">
+
+                <div class="bl-inner-panel">
+                    <div class="bl-donor-card-top">
+                        <div class="bl-donor-avatar">
+                            {{ donor.name|first|upper }}
+                        </div>
+                        <span class="bl-blood-badge">
+                            {{ donor.blood_group }}
+                        </span>
+                    </div>
+
+                    <div class="bl-panel-heading">
+                        <h2>{{ donor.name }}</h2>
+                        <p>Account: {{ user.username }}</p>
+                    </div>
+
+                    <div class="bl-donor-detail">
+                        <span>Blood Group</span>
+                        <strong>{{ donor.blood_group }}</strong>
+                    </div>
+
+                    <div class="bl-donor-detail">
+                        <span>Last Donation Date</span>
+                        <strong>
+                            {% if donor.last_donation_date %}
+                                {{ donor.last_donation_date|date:"d M Y" }}
+                            {% else %}
+                                Never donated
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="bl-donor-detail">
+                        <span>Eligibility Status</span>
+                        {% if donor.is_restricted %}
+                            <span class="bl-badge bl-badge-urgent">Restricted ({{ cooldown_days }}-Day Cooldown)</span>
+                        {% elif donor.is_available %}
+                            <span class="bl-badge bl-badge-status">Eligible</span>
+                        {% else %}
+                            <span class="bl-badge bl-badge-normal">Unavailable</span>
+                        {% endif %}
+                    </div>
+
+                    {% if donor.is_restricted %}
+                        <div class="bl-donor-detail">
+                            <span>Restriction Start Date</span>
+                            <strong>{{ donor.restriction_start_date|date:"d M Y" }}</strong>
+                        </div>
+
+                        <div class="bl-donor-detail">
+                            <span>Next Eligible Date</span>
+                            <strong>{{ donor.next_available_date|date:"d M Y" }}</strong>
+                        </div>
+
+                        <div class="bl-donor-detail">
+                            <span>Remaining Days</span>
+                            <strong>{{ donor.remaining_restriction_days }} day{{ donor.remaining_restriction_days|pluralize }}</strong>
+                        </div>
+
+                        <div class="bl-cooldown-note">
+                            <strong>You are currently restricted from donating blood.</strong><br>
+                            Your next eligible donation date is:
+                            <strong>{{ donor.next_available_date|date:"d M Y" }}</strong>.
+                        </div>
+                    {% elif donor.last_donation_date and donor.is_available %}
+                        <div class="bl-success-message bl-eligible-note">
+                            <strong>You are now eligible to donate blood again.</strong>
+                        </div>
+                    {% elif donor.is_available %}
+                        <div class="bl-success-message bl-eligible-note">
+                            <strong>You are eligible to donate blood.</strong>
+                        </div>
+                    {% endif %}
+
+                    {% if not donor.is_restricted %}
+                        <form
+                            method="POST"
+                            action="{% url 'mark_donated' %}"
+                            class="bl-donated-form"
+                            onsubmit="return confirm('Confirm that you donated blood today? You will be restricted from donating for {{ cooldown_days }} days.');"
+                        >
+                            {% csrf_token %}
+                            <button type="submit" class="bl-submit-button bl-full-button">
+                                I Have Donated Blood
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="bl-inner-panel bl-form-panel">
+                    <div class="bl-panel-heading">
+                        <h2>Update My Details</h2>
+                        <p>You can update your phone number, city, and availability.</p>
+                    </div>
+
+                    {% if form.errors %}
+                        <div class="bl-error-message">
+                            Please correct the errors below and try again.
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" class="bl-main-form">
+                        {% csrf_token %}
+
+                        <p>
+                            <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                            {{ form.phone }}
+                            {% for error in form.phone.errors %}
+                                <small class="bl-field-error">{{ error }}</small>
+                            {% endfor %}
+                        </p>
+
+                        <p>
+                            <label for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
+                            {{ form.city }}
+                            {% for error in form.city.errors %}
+                                <small class="bl-field-error">{{ error }}</small>
+                            {% endfor %}
+                        </p>
+
+                        <p class="bl-checkbox-field">
+                            <label for="{{ form.is_available.id_for_label }}" class="bl-checkbox-label">
+                                {{ form.is_available }}
+                                <span>{{ form.is_available.label }}</span>
+                            </label>
+                            {% for error in form.is_available.errors %}
+                                <small class="bl-field-error">{{ error }}</small>
+                            {% endfor %}
+                        </p>
+
+                        <button type="submit" class="bl-submit-button">
+                            Save Changes <span>→</span>
+                        </button>
+                    </form>
+                </div>
+
+            </section>
+
+        {% else %}
+
+            <section class="bl-empty-state">
+                <div class="bl-empty-icon">♥</div>
+                <h3>No donor profile found yet</h3>
+                <p>Register as a blood donor first so you can manage your details and donation status here.</p>
+                <a href="{% url 'donor_register' %}" class="bl-button bl-button-primary">
+                    Donate Blood / Register <span>→</span>
+                </a>
+            </section>
+
+        {% endif %}
+
+    </main>
+
+    <footer class="bl-footer">
+        <div class="bl-shell">
+            <div class="bl-footer-main">
+                <div class="bl-footer-about">
+                    <a href="{% url 'home' %}" class="bl-brand bl-footer-brand">
+                        <span class="bl-brand-mark">B</span>
+                        <span>Blood<span class="bl-brand-accent">Life</span></span>
+                    </a>
+                    <p>Connecting potential blood donors with people in need.</p>
+                </div>
+
+                <div class="bl-footer-navigation">
+                    <h4>Explore</h4>
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'find_donors' %}">Find Donors</a>
+                    <a href="{% url 'donor_register' %}">Donate Blood</a>
+                </div>
+
+                <div class="bl-footer-navigation">
+                    <h4>Get Involved</h4>
+                    <a href="{% url 'blood_request' %}">Request Blood</a>
+                    <a href="{% url 'contact' %}">Contact</a>
+                </div>
+            </div>
+
+            <div class="bl-footer-bottom">
+                <p>BloodLife | Blood Donation Management System</p>
+                <span class="bl-footer-credit">
+                    Made by <strong>abarix.dev</strong>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

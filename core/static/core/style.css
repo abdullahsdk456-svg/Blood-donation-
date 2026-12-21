@@ -3322,3 +3322,138 @@
     }
 
 }
+
+/* ================= PROFILE, PRIVACY & REQUEST DETAIL ================= */
+
+.bl-login-to-view {
+    color: var(--bl-muted);
+    font-size: 11px;
+    text-align: right;
+}
+
+.bl-login-to-view a {
+    color: var(--bl-red);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.bl-checkbox-field {
+    margin: 0 0 19px;
+}
+
+.bl-main-form p.bl-checkbox-field label.bl-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0;
+    cursor: pointer;
+}
+
+.bl-main-form p input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    padding: 0;
+    accent-color: var(--bl-red);
+}
+
+.bl-cooldown-note {
+    margin: 14px 0 0;
+    padding: 11px 13px;
+    border: 1px solid #f1cbd2;
+    border-radius: 6px;
+    color: #8f1d33;
+    background: #fff4f6;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.bl-donated-form {
+    margin-top: 18px;
+}
+
+.bl-eligible-note {
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
+.bl-full-button {
+    width: 100%;
+}
+
+.bl-request-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 28px;
+}
+
+.bl-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.bl-badge-urgent {
+    color: #b4233d;
+    background: #ffe9ed;
+}
+
+.bl-badge-normal {
+    color: #465263;
+    background: #edf0f4;
+}
+
+.bl-badge-status {
+    color: #237a53;
+    background: #eef8f2;
+}
+
+.bl-badge-pending {
+    color: #8a5a00;
+    background: #fff6df;
+}
+
+.bl-badge-approved {
+    color: #1f5c99;
+    background: #e9f3ff;
+}
+
+.bl-badge-rejected {
+    color: #b4233d;
+    background: #ffe9ed;
+}
+
+.bl-badge-fulfilled {
+    color: #237a53;
+    background: #eef8f2;
+}
+
+.bl-requests-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.bl-request-card-actions {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--bl-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+@media (max-width: 750px) {
+    .bl-requests-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .bl-request-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

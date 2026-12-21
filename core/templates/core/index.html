@@ -47,6 +47,14 @@
 
                 {% if user.is_authenticated %}
 
+                    <a href="{% url 'my_profile' %}" class="bl-nav-link">
+                        My Profile
+                    </a>
+
+                    <a href="{% url 'my_requests' %}" class="bl-nav-link">
+                        My Requests
+                    </a>
+
                     <span class="bl-nav-user">
                         Hi, {{ user.username }}
                     </span>
