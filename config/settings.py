@@ -41,13 +41,21 @@ _load_env_file(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
+def _env_bool(name, default=False):
+    """Parse a boolean environment variable safely."""
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY environment variable is required.")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in ("1", "true", "yes")
+DEBUG = _env_bool("DJANGO_DEBUG", False)
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -156,16 +164,50 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = _env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
+    # PythonAnywhere terminates TLS at its proxy and forwards X-Forwarded-Proto.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", True)
+    SECURE_HSTS_PRELOAD = _env_bool("DJANGO_SECURE_HSTS_PRELOAD", False)
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+_default_email_backend = (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'django.core.mail.backends.smtp.EmailBackend'
+)
+_email_backend = os.environ.get('DJANGO_EMAIL_BACKEND', _default_email_backend).strip()
+
+if _email_backend == 'django.core.mail.backends.smtp.EmailBackend':
+    MAILERS = {
+        'default': {
+            'BACKEND': _email_backend,
+            'OPTIONS': {
+                'host': os.environ.get('DJANGO_EMAIL_HOST', 'smtp.gmail.com'),
+                'port': int(os.environ.get('DJANGO_EMAIL_PORT', '587')),
+                'username': os.environ.get('DJANGO_EMAIL_HOST_USER', ''),
+                'password': os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', ''),
+                'use_tls': _env_bool('DJANGO_EMAIL_USE_TLS', True),
+                'use_ssl': _env_bool('DJANGO_EMAIL_USE_SSL', False),
+                'timeout': int(os.environ.get('DJANGO_EMAIL_TIMEOUT', '10')),
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': _email_backend,
+        },
+    }
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DJANGO_DEFAULT_FROM_EMAIL',
+    os.environ.get('DJANGO_EMAIL_HOST_USER', 'noreply@bloodlife.local'),
+)
 
 LOGIN_URL = 'login'
 
